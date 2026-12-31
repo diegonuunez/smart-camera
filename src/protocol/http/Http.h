@@ -14,7 +14,6 @@ typedef struct {
 
 } HttpHeader;
 
-
 typedef struct {
 
     const char* method;
@@ -34,5 +33,6 @@ typedef struct{
 
 } HttpResponse;
 
+bool http_send(const char* host, HttpRequest* request, HttpResponse* response);
 
 #endif
