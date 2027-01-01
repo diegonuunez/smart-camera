@@ -31,13 +31,11 @@ typedef struct {
 } HttpRequest;
 
 typedef struct{
-
-    const char* version;
+    char version[10];
     int code;
-    char* states;
 
 } HttpResponse;
 
-bool http_send(const char* host, HttpRequest* request, HttpResponse* response);
+HttpResponse http_send(const char* host, HttpRequest* request);
 
 #endif

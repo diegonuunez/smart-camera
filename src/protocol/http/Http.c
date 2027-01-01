@@ -83,7 +83,7 @@ static HttpResponse read_response(int sock){
             break;
         }
     }
-        if(sscanf(buffer, "HTTP/%*s %d", &response.code) != 1){
+        if(sscanf(buffer, "HTTP/%5s %d",response.version,&response.code) != 2){
         response.code = -1;
     }
 
@@ -92,13 +92,13 @@ static HttpResponse read_response(int sock){
 
 
 
-static bool send_request(const HttpRequest* request, int sock){
+static bool send_request(const char* host,const HttpRequest* request, int sock){
 
     char head[1024];
 
     int head_size = snprintf(head, sizeof(head),
-                     "%s %s HTTP/1.1\r\nContent-Length: %zu\r\nConnection: close\r\n",
-                     request->method, request->path, request->body_size);
+                     "%s %s HTTP/1.1\r\nHost: %s\r\nContent-Length: %zu\r\nConnection: close\r\n",
+                     request->method, request->path, host, request->body_size);
 
     if(head_size < 0 || (size_t)head_size >= sizeof(head)){
         return false;
@@ -127,3 +127,17 @@ static bool send_request(const HttpRequest* request, int sock){
     return send_bytes(sock, (const uint8_t*)head, used)
         && send_bytes(sock, request->body, request->body_size);
 }   
+
+HttpResponse http_send(const char* host, HttpRequest* request){
+
+    HttpResponse response = {0};
+    int sock = http_connect("api.telegram.org","443");
+
+    if(sock >= 0){
+        if(send_request(host,request,sock) == true){
+             response = read_response(sock);
+        }
+        close(sock);
+    }
+    return response;
+}
