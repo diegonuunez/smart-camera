@@ -1,11 +1,12 @@
+#ifndef HTTP_H
+#define HTTP_H
+
 #include <netdb.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
-#ifndef HTTP_H
-#define HTTP_H
 
 typedef struct {
 

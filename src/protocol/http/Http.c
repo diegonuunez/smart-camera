@@ -29,7 +29,7 @@ static int http_connect(const char* host, const char* port) {
             continue;
         }
 
-        if(connect(socket, addr->ai_addr, addr->ai_addrlen) == 0){
+        if(connect(sockt, addr->ai_addr, addr->ai_addrlen) == 0){
             break;
         }
 
@@ -39,3 +39,76 @@ static int http_connect(const char* host, const char* port) {
     freeaddrinfo(list);
     return sockt;
 }
+
+static bool send_bytes(int sock, const uint8_t *data, size_t size){
+ 
+    size_t sent = 0;
+
+    while (sent < size){
+
+        ssize_t n = send(sock, data + sent, size - sent, MSG_NOSIGNAL);
+
+        if(n<=0){
+            return false;
+        }
+
+        sent += (size_t)n;
+    }
+
+    return true;
+}
+
+static HttpResponse read_response(int sock){
+
+    HttpResponse response;
+    response.code=-1;
+
+    char buffer[512] = {0};
+
+    size_t used = 0;
+
+    ssize_t response_result = -1;
+
+    while((sizeof(buffer)- 1) >  used){
+
+        response_result = recv(sock,buffer + used, sizeof(buffer) - 1 - used,0);
+
+        if(response_result <= 0){
+            break;
+        }
+
+        used += response_result;
+
+        if(strstr(buffer, "\r\n") != NULL){
+            break;
+        }
+    }
+        if(sscanf(buffer, "HTTP/%*s %d", &response.code) != 1){
+        response.code = -1;
+    }
+
+    return response;
+}
+
+/*TO-DO
+
+Finish send_request.
+
+static bool send_request(const HttpRequest* request, int sock, const char* host){
+
+    char head[1024];
+
+    int head_size = snprintf(head,sizeof(head), 
+                     "%s %s HTTP/1.1\r\nContent-Length: %zu\r\nConnection: close\r\n",
+                     request->method, request->path, request->body_size);
+
+    if( head_size < 0 || (size_t)head_size >= sizeof(head)){
+        return false;
+    }
+
+    size_t used = (size_t)head_size;
+                    
+    return false;
+
+}   
+*/
