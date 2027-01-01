@@ -90,25 +90,40 @@ static HttpResponse read_response(int sock){
     return response;
 }
 
-/*TO-DO
 
-Finish send_request.
 
-static bool send_request(const HttpRequest* request, int sock, const char* host){
+static bool send_request(const HttpRequest* request, int sock){
 
     char head[1024];
 
-    int head_size = snprintf(head,sizeof(head), 
+    int head_size = snprintf(head, sizeof(head),
                      "%s %s HTTP/1.1\r\nContent-Length: %zu\r\nConnection: close\r\n",
                      request->method, request->path, request->body_size);
 
-    if( head_size < 0 || (size_t)head_size >= sizeof(head)){
+    if(head_size < 0 || (size_t)head_size >= sizeof(head)){
         return false;
     }
 
     size_t used = (size_t)head_size;
-                    
-    return false;
 
+    for(size_t i = 0; i < request->header_count; i++){
+
+        int n = snprintf(head + used, sizeof(head) - used, "%s: %s\r\n",
+                         request->headers[i].name, request->headers[i].value);
+
+        if(n < 0 || (size_t)n >= sizeof(head) - used){
+            return false;
+        }
+
+        used += (size_t)n;
+    }
+
+    if(sizeof(head) - used < 2){
+        return false;
+    }
+    memcpy(head + used, "\r\n", 2);
+    used += 2;
+
+    return send_bytes(sock, (const uint8_t*)head, used)
+        && send_bytes(sock, request->body, request->body_size);
 }   
-*/

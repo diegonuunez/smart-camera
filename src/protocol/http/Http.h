@@ -1,6 +1,10 @@
 #ifndef HTTP_H
 #define HTTP_H
 
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
 #include <netdb.h>
 #include <stdio.h>
 #include <string.h>
